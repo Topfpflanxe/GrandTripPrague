@@ -357,12 +357,13 @@ function syncStage(){const c=TRIP['car_'+user];if(c&&c.name&&(curCar!==c.name||c
 // SYNC (Supabase)
 const SUPABASE_URL="https://rqldbhrsaspbqcrvnuqe.supabase.co";   // <- HIER EINTRAGEN
 const SUPABASE_KEY="sb_publishable_g1gpoBd_1P5JnpNsJll-SA_MuxhRsYo";                // <- HIER EINTRAGEN
-let sb=null,TRIP={},NOTES=[];
-function setSync(m){const e=$('#sync');if(!e)return;e.className='sm '+(m==1?'ok':'off');e.textContent=m==1?'● SYNC ONLINE':m==2?'● VERBINDE…':'● NUR LOKAL'}
+let sb=null,TRIP={},NOTES=[],ERR='';
+function fail(e){ERR=(e&&(e.message||e.details||e.hint||e.code))||String(e)||'unbekannt';console.error('Supabase-Fehler:',e);setSync(0)}
+function setSync(m){const e=$('#sync');if(!e)return;e.className='sm '+(m==1?'ok':'off');e.textContent=m==1?'● SYNC ONLINE':m==2?'● VERBINDE…':'● NUR LOKAL'+(ERR?' – '+ERR.slice(0,70):'');e.onclick=()=>alert('Sync-Status: '+(m==1?'OK':(ERR||'unbekannt')))}
 function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('trip:')==0){try{TRIP[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}}catch(e){}}
-function save(id,d){TRIP[id]=d;store.set('trip:'+id,JSON.stringify(d));if(sb)sb.from('trip_state').upsert({id:id,data:d,updated_at:new Date().toISOString()}).then(r=>{if(r.error)setSync(0)})}
+function save(id,d){TRIP[id]=d;store.set('trip:'+id,JSON.stringify(d));if(sb)sb.from('trip_state').upsert({id:id,data:d,updated_at:new Date().toISOString()}).then(r=>{if(r.error)fail(r.error)})}
 async function initDb(){setSync(2);
-  try{if(!window.supabase||SUPABASE_URL.indexOf('DEIN-')>=0)throw 0;sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  try{if(!window.supabase)throw new Error('supabase-js wurde nicht geladen');if(SUPABASE_URL.indexOf('DEIN-')>=0)throw new Error('URL/Key fehlen');sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     const r=await sb.from('trip_state').select('*');if(r.error)throw r.error;
     (r.data||[]).forEach(x=>{TRIP[x.id]=x.data});setSync(1);renderAll();
     const n=await sb.from('notes').select('*').order('t',{ascending:false}).limit(30);NOTES=n.data||[];renderNotes();
@@ -370,7 +371,7 @@ async function initDb(){setSync(2);
      .on('postgres_changes',{event:'*',schema:'public',table:'trip_state'},p=>{const x=p.new;if(x&&x.id){TRIP[x.id]=x.data;renderAll()}})
      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notes'},p=>{NOTES.unshift(p.new);renderNotes()})
      .subscribe()}
-  catch(e){sb=null;setSync(0)}}
+  catch(e){sb=null;fail(e)}}
 function renderAll(){syncStage();renderCrew();checklist('#ms','mission_',MS);checklist('#pack','pack_',PACK);renderCd();renderNotes()}
 
 // CONTENT
@@ -392,7 +393,7 @@ function renderCd(){const w=$('#cdn');if(!w)return;const t=TRIP.date&&TRIP.date.
   calc();clearInterval(renderCd.iv);renderCd.iv=setInterval(calc,1000)}
 $('#tdate').onchange=e=>{save('date',{d:e.target.value});renderCd()};
 function renderNotes(){const w=$('#notes');if(!w)return;w.innerHTML='';NOTES.forEach(n=>{const d=document.createElement('div'),b=document.createElement('b');d.className='note';b.textContent=String(n.u||'?').toUpperCase();d.append(b,String(n.text||''));w.appendChild(d)})}
-$('#nb').onclick=()=>{const v=$('#nt').value.trim();if(!v)return;const n={u:user,text:v.slice(0,300),t:Date.now()};$('#nt').value='';if(sb)sb.from('notes').insert(n).then(r=>{if(r.error)setSync(0)});else{NOTES.unshift(n);renderNotes()}toast('NOTIZ GESENDET')};
+$('#nb').onclick=()=>{const v=$('#nt').value.trim();if(!v)return;const n={u:user,text:v.slice(0,300),t:Date.now()};$('#nt').value='';if(sb)sb.from('notes').insert(n).then(r=>{if(r.error)fail(r.error)});else{NOTES.unshift(n);renderNotes()}toast('NOTIZ GESENDET')};
 </script>
 </body>
 </html>
