@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#f5c518;--gold2:#ffdf6b;--org:#ff7a1a;--red:#e8321e;--bg:#0b0713;--bg2:#1a0e22;--txt:#fff6e0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -355,8 +355,8 @@ function pick(name){const o=TRIP['car_'+user]||{};save('car_'+user,{name:name,im
 function syncStage(){const c=TRIP['car_'+user];if(c&&c.name&&(curCar!==c.name||curImg!==(c.img||null)))showCar(c.name,c.img)}
 
 // SYNC (Supabase)
-const SUPABASE_URL="https://DEIN-PROJEKT.supabase.co";   // <- HIER EINTRAGEN
-const SUPABASE_KEY="DEIN_ANON_PUBLIC_KEY";                // <- HIER EINTRAGEN
+const SUPABASE_URL="https://rqldbhrsaspbqcrvnuqe.supabase.co";   // <- HIER EINTRAGEN
+const SUPABASE_KEY="sb_publishable_g1gpoBd_1P5JnpNsJll-SA_MuxhRsYo";                // <- HIER EINTRAGEN
 let sb=null,TRIP={},NOTES=[];
 function setSync(m){const e=$('#sync');if(!e)return;e.className='sm '+(m==1?'ok':'off');e.textContent=m==1?'● SYNC ONLINE':m==2?'● VERBINDE…':'● NUR LOKAL'}
 function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('trip:')==0){try{TRIP[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}}catch(e){}}
